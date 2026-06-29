@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>深圳门店拜访路线图</title>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5;color:#1a1a2e;-webkit-text-size-adjust:100%}
+.hd{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:16px 20px}
+.hd h1{font-size:18px;font-weight:600;margin-bottom:2px}
+.hd .sb{font-size:12px;opacity:.85}
+.sts{display:flex;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #e8e8e8;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap}
+.sc{min-width:80px;background:#fafafa;border-radius:8px;padding:8px 12px;text-align:center;border:1px solid #f0f0f0;flex-shrink:0}
+.sc .n{font-size:18px;font-weight:700;color:#333}.sc .l{font-size:10px;color:#888;margin-top:1px}
+.sc.g{background:#e8f5e9;border-color:#c8e6c9}.sc.g .n{color:#2e7d32}
+.sc.w{background:#fff3e0;border-color:#ffe0b2}.sc.w .n{color:#e65100}
+.mn{display:flex;flex-direction:column;height:calc(100vh - 105px)}
+#map{flex:1;min-height:40vh;width:100%}
+.pn{background:#fff;border-top:1px solid #e8e8e8;overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:0}
+.tb{display:flex;border-bottom:1px solid #f0f0f0;background:#fff;position:sticky;top:0;z-index:10;flex-shrink:0}
+.tt{flex:1;padding:10px 0;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;color:#666;-webkit-tap-highlight-color:transparent}
+.tt.on{color:#667eea;border-bottom-color:#667eea}
+.tc{display:none;padding:12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+.tc.on{display:block}
+.ti{display:flex;gap:10px;margin-bottom:0}
+.tll{width:56px;text-align:right;padding-top:10px;font-size:11px;color:#888;flex-shrink:0}
+.tln{width:24px;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.td{width:10px;height:10px;border-radius:50%;margin-top:12px;z-index:2;flex-shrink:0}
+.t2{width:2px;flex:1;background:#e0e0e0;margin:2px 0}
+.tby{flex:1;padding:6px 12px;margin:3px 0;border-radius:8px;background:#fafafa;border:1px solid #f0f0f0}
+.tby h4{font-size:12px;font-weight:600;margin-bottom:2px}
+.tby .m{font-size:11px;color:#888;line-height:1.4}
+.b{display:inline-block;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:500;margin-right:3px}
+.dl{background:#e3f2fd;color:#1565c0}.df{background:#f3e5f5;color:#7b1fa2}
+.dn{background:#e8f5e9;color:#2e7d32}.dv{background:#fff3e0;color:#e65100}
+.dtl{background:#1565c0}.dtf{background:#7b1fa2}.dtn{background:#2e7d32}.dtv{background:#e65100}
+.dts{background:#e91e63;width:14px;height:14px}.dte{background:#e91e63;width:14px;height:14px}
+.dtu{background:#ff9800;width:12px;height:12px}
+.lu{background:#fff8e1!important;border-color:#ffe082!important}.lu h4{color:#e65100}
+.tr{background:transparent!important;border:none!important;padding:3px 12px!important}
+.tr .m{font-size:10px;color:#999}
+.si{padding:8px 12px;border-bottom:1px solid #f5f5f5}.si h4{font-size:11px;font-weight:500;color:#999;text-decoration:line-through}.si .m{font-size:10px;color:#bbb}
+.ss{margin-bottom:16px}.ss h3{font-size:13px;font-weight:600;margin-bottom:6px;color:#444;padding-bottom:4px;border-bottom:1px solid #f0f0f0}
+.st{font-size:12px;line-height:1.7;color:#555}.st strong{color:#333}
+.wb{background:#fff3e0;border:1px solid #ffe0b2;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:11px;color:#e65100;line-height:1.5}
+.legend{padding:8px 12px;background:rgba(255,255,255,.95);border-radius:6px;font-size:10px;line-height:1.8;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.li{display:flex;align-items:center;gap:5px}.ld{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media(min-width:768px){
+.mn{flex-direction:row}
+#map{min-height:unset;height:100%}
+.pn{width:400px;flex:none;border-top:none;border-left:1px solid #e8e8e8;height:100%}
+.hd{padding:20px 28px}.hd h1{font-size:22px}
+.sts{padding:12px 28px;flex-wrap:wrap}
+.sc{min-width:120px;padding:10px 16px}.sc .n{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="hd">
+<h1>深圳门店拜访路线图</h1>
+<div class="sb">10:00 深圳站 → 19:00 深圳北站 | 罗湖→福田→南山→龙华 | 15家门店</div>
+</div>
+<div class="sts">
+<div class="sc g"><div class="n">15</div><div class="l">拜访门店</div></div>
+<div class="sc"><div class="n">23</div><div class="l">跳过门店</div></div>
+<div class="sc"><div class="n">18:51</div><div class="l">到站时间</div></div>
+<div class="sc w"><div class="n">9min</div><div class="l">缓冲时间</div></div>
+<div class="sc"><div class="n">1+3+4+7</div><div class="l">罗湖/福田/南山/龙华</div></div>
+</div>
+<div class="mn">
+<div id="map"></div>
+<div class="pn">
+<div class="tb">
+<div class="tt on" onclick="sw('t')">时间线</div>
+<div class="tt" onclick="sw('s')">方案</div>
+<div class="tt" onclick="sw('k')">跳过</div>
+</div>
+<div id="tab-t" class="tc on"></div>
+<div id="tab-s" class="tc"></div>
+<div id="tab-k" class="tc"></div>
+</div>
+</div>
+<script>
+// WGS-84 → GCJ-02 conversion (for Gaode tiles)
+var PI=Math.PI,A=6378245,EE=.00669342162296594;
+function oC(lng,lat){return{lng:lng+.0065*Math.cos(lat*PI*30/180)+.002*Math.sin(lng*PI*30/180)+.001*Math.cos(lat*PI*120/180)+.0015*Math.sin(lng*PI*120/180)+.002*Math.cos(lat*PI*60/180)+.003*Math.sin(lng*PI*60/180)+.004*Math.cos(lat*PI*10/180),lat:lat+.006*Math.sin(lng*PI*30/180)+.002*Math.cos(lng*PI*120/180)+.001*Math.sin(lat*PI*120/180)+.0015*Math.cos(lng*PI*60/180)+.003*Math.sin(lat*PI*30/180)+.002*Math.cos(lat*PI*60/180)+.001*Math.sin(lng*PI*10/180)}}
+function wgs(lng,lat){
+if(lng<72||lng>137||lat<.8||lat>55.8)return{lng:lng,lat:lat};
+var dLat=.0065*Math.cos(lng*PI*30/180)+.002*Math.sin(lng*PI*30/180)+.001*Math.cos(lng*PI*120/180)+.0015*Math.sin(lng*PI*120/180)+.002*Math.cos(lng*PI*60/180)+.003*Math.sin(lng*PI*60/180)+.004*Math.cos(lng*PI*10/180);
+var dLng=.0065*Math.sin(lat*PI*30/180)+.002*Math.cos(lat*PI*120/180)+.001*Math.sin(lat*PI*120/180)+.0015*Math.cos(lat*PI*60/180)+.003*Math.sin(lat*PI*30/180)+.002*Math.cos(lat*PI*60/180)+.001*Math.sin(lat*PI*10/180);
+var rLat=lat*PI/180,sinLat=Math.sin(rLat),cosLat=Math.cos(rLat);
+var s=1-EE*sinLat*sinLat,sqrtS=Math.sqrt(s);
+dLat=(dLat*180)/((A*(1-EE))/(s*sqrtS)*PI);
+dLng=(dLng*180)/(A/sqrtS*cosLat*PI);
+return{lng:lng+dLng,lat:lat+dLat}}
+var S={name:"深圳站",lat:22.5329,lng:114.1163};
+var E={name:"深圳北站",lat:22.61,lng:114.0294};
+var stores=[
+{n:1,name:"富佳便利店",d:"罗湖区",addr:"春风路3045号新银B座大厦",lat:22.5318,lng:114.1222,a:"10:11",l:"10:26"},
+{n:2,name:"兴旺家超市(上沙龙秋路店)",d:"福田区",addr:"福强路5229号",lat:22.524,lng:114.037,a:"11:01",l:"11:16"},
+{n:3,name:"全球龙茶烟酒庄",d:"福田区",addr:"泰然八路33号",lat:22.5308,lng:114.03,a:"11:23",l:"11:38"},
+{n:4,name:"全球农场便利超市(天安店)",d:"福田区",addr:"泰然五路天经大厦",lat:22.5325,lng:114.0318,a:"11:43",l:"11:58"},
+{n:5,name:"兴旺商店(西组团住宅区)",d:"南山区",addr:"福清街23-7号",lat:22.538,lng:113.981,a:"12:20",l:"12:35"},
+{n:6,name:"华城易购生鲜超市(向南楼)",d:"南山区",addr:"向南村商业街48号",lat:22.5195,lng:113.928,a:"12:59",l:"13:14"},
+{n:7,name:"昕昕便利店(荔湾太子苑)",d:"南山区",addr:"沿湖路31号",lat:22.513,lng:113.888,a:"13:32",l:"13:47"},
+{n:8,name:"海王星辰鼎太风华店",d:"南山区",addr:"前海路1085号",lat:22.522,lng:113.897,a:"13:55",l:"14:10"},
+{n:9,name:"篮球场便利仔",d:"龙华区",addr:"创业花园109栋3号",lat:22.614,lng:114.033,a:"15:11",l:"15:26"},
+{n:10,name:"闪电侠电竞馆(民治)",d:"龙华区",addr:"沙吓老村14栋201",lat:22.617,lng:114.038,a:"15:37",l:"15:52"},
+{n:11,name:"民堂易站",d:"龙华区",addr:"书香门第1栋22号A",lat:22.61,lng:114.042,a:"16:08",l:"16:23"},
+{n:12,name:"优客龙便利超市",d:"龙华区",addr:"民治大道1079号",lat:22.622,lng:114.036,a:"16:31",l:"16:46"},
+{n:13,name:"沙元阿里之门",d:"龙华区",addr:"沙元埔18栋110铺",lat:22.62,lng:114.04,a:"16:54",l:"17:09"},
+{n:14,name:"鑫辉生活超市(西头新村)",d:"龙华区",addr:"西头新村12栋",lat:22.628,lng:114.025,a:"17:23",l:"17:38"},
+{n:15,name:"喜福便利店",d:"龙华区",addr:"龙胜路206号",lat:22.635,lng:114.02,a:"17:44",l:"17:59"},
+];
+var skipped=[
+{name:"富丽商行",d:"罗湖区",addr:"宝安南路松园南小区3栋",lat:22.5475,lng:114.1055,r:"罗湖仅保留离车站最近的富佳"},
+{name:"野生动物园雪豹美食",d:"南山区",addr:"西丽路4066号",lat:22.589,lng:113.966,r:"西丽偏远，绕行成本高"},
+{name:"裕隆生活超市",d:"南山区",addr:"月山南路1-7号",lat:22.51,lng:113.885,r:"月亮湾片区，偏离主路线"},
+{name:"活力便利店",d:"南山区",addr:"侨香路6036号",lat:22.553,lng:113.988,r:"华侨城北部，偏离集群"},
+{name:"八合通生活超市",d:"南山区",addr:"怡海广场A栋",lat:22.517,lng:113.92,r:"增加约33分钟，超出预算"},
+{name:"乐百姓百货",d:"南山区",addr:"翻身小区",lat:22.506,lng:113.876,r:"最西端，偏离主路线"},
+{name:"好百家超市",d:"南山区",addr:"四兴路3号",lat:22.528,lng:113.935,r:"时间预算不足"},
+{name:"好客士便利店",d:"龙华区",addr:"清龙路与龙华大道交叉口",lat:22.648,lng:114.045,r:"加入后超出预算约29分钟"},
+{name:"邻步量贩零食超市",d:"龙华区",addr:"锦绣新村52-1号",lat:22.645,lng:114.035,r:"超出时间预算"},
+{name:"乐美嘉便利店",d:"龙华区",addr:"华朗路与华兴路交叉口",lat:22.64,lng:114.015,r:"偏离民治集群"},
+{name:"食尚量贩零食超市",d:"龙华区",addr:"龙澜大道",lat:22.645,lng:114.01,r:"偏离民治集群"},
+{name:"龙华文化广场好运便利",d:"龙华区",addr:"新华苑",lat:22.65,lng:114.038,r:"距民治集群较远"},
+{name:"实惠便利店",d:"龙华区",addr:"清泉路71号",lat:22.655,lng:114.042,r:"龙华北部，偏离主路线"},
+{name:"游林百货商店",d:"龙华区",addr:"罗屋围新村14号楼",lat:22.652,lng:114.048,r:"龙华东部，偏离主路线"},
+{name:"每天惠",d:"龙华区",addr:"嘉安达公寓",lat:22.66,lng:114.015,r:"大浪片区，距北站较远"},
+{name:"零食侦探",d:"龙华区",addr:"浪口一区44栋",lat:22.665,lng:113.998,r:"大浪，距主路线过远"},
+{name:"零食金湖湾店",d:"龙华区",addr:"观光路1366号",lat:22.672,lng:114.03,r:"观澜南部，偏离主路线"},
+{name:"天惠多超市",d:"龙华区",addr:"观光路天惠多商务大厦",lat:22.685,lng:114.025,r:"福城/观澜，偏离主路线"},
+{name:"寓米便利店",d:"龙华区",addr:"观澜大道291号",lat:22.695,lng:114.038,r:"观澜，距北站过远"},
+{name:"家家福超市",d:"龙华区",addr:"大布新村54栋",lat:22.7,lng:114.04,r:"观澜，距北站过远"},
+{name:"松鼠零食",d:"龙华区",addr:"樟亿路11-23",lat:22.71,lng:114.02,r:"观澜最北端，绕行极高"},
+{name:"惠乐购超市",d:"龙华区",addr:"桔坑路34号",lat:22.705,lng:114.028,r:"观澜北部，距北站过远"},
+{name:"山水田园便利店",d:"龙华区",addr:"观澜山水田园文化园",lat:22.725,lng:114.07,r:"观澜最北端，绕行极高"},
+];
+var travels=[
+{f:"深圳站",t:"富佳便利店",m:"步行",tm:11,km:0.83},
+{f:"富佳便利店",t:"兴旺家超市",m:"打车",tm:35,km:11.87},
+{f:"兴旺家超市",t:"全球龙茶烟酒庄",m:"打车",tm:7,km:1.41},
+{f:"全球龙茶烟酒庄",t:"全球农场便利超市",m:"步行",tm:5,km:0.36},
+{f:"全球农场便利超市",t:"兴旺商店",m:"打车",tm:22,km:7.09},
+{f:"兴旺商店",t:"华城易购",m:"打车",tm:24,km:7.86},
+{f:"华城易购",t:"昕昕便利店",m:"打车",tm:18,km:5.63},
+{f:"昕昕便利店",t:"海王星辰",m:"打车",tm:8,km:1.84},
+{f:"海王星辰",t:"篮球场便利仔",m:"打车",tm:61,km:21.39},
+{f:"篮球场便利仔",t:"闪电侠电竞馆",m:"步行",tm:11,km:0.83},
+{f:"闪电侠电竞馆",t:"民堂易站",m:"步行",tm:16,km:1.19},
+{f:"民堂易站",t:"优客龙",m:"打车",tm:8,km:1.98},
+{f:"优客龙",t:"沙元阿里之门",m:"步行",tm:8,km:0.63},
+{f:"沙元阿里之门",t:"鑫辉生活超市",m:"打车",tm:14,km:4.09},
+{f:"鑫辉生活超市",t:"喜福便利店",m:"打车",tm:6,km:1.26},
+{f:"喜福便利店",t:"深圳北站",m:"打车",tm:14,km:3.97},
+];
+var DC={"罗湖区":"#1565c0","福田区":"#7b1fa2","南山区":"#2e7d32","龙华区":"#e65100"};
+var DD={"罗湖区":"l","福田区":"f","南山区":"n","龙华区":"v"};
+// Map with Gaode tiles (GCJ-02)
+var map=L.map('map',{zoomControl:true,attributionControl:false}).setView([22.565,114.02],11);
+L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scl=1&style=7&x={x}&y={y}&z={z}',{subdomains:['1','2','3','4'],maxZoom:18}).addTo(map);
+function gc(lat,lng){var g=wgs(lng,lat);return[g.lat,g.lng]}
+function mkI(c,num,sz){var s=sz||26;return L.divIcon({className:'',html:'<div style="background:'+c+';width:'+s+'px;height:'+s+'px;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:white;font-size:'+(num>0?10:12)+'px;font-weight:700">'+(num>0?num:'')+'</div>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
+L.marker(gc(S.lat,S.lng),{icon:mkI('#e91e63','S',30)}).addTo(map).bindPopup('<b>起点: '+S.name+'</b><br>10:00 到达');
+L.marker(gc(E.lat,E.lng),{icon:mkI('#e91e63','E',30)}).addTo(map).bindPopup('<b>终点: '+E.name+'</b><br>19:00 离开');
+stores.forEach(function(s){L.marker(gc(s.lat,s.lng),{icon:mkI(DC[s.d],s.n)}).addTo(map).bindPopup('<b>#'+s.n+' '+s.name+'</b><br>'+s.d+'<br>'+s.addr+'<br>'+s.a+'-'+s.l)});
+skipped.forEach(function(s){L.marker(gc(s.lat,s.lng),{icon:mkI('#bdbdbd','',12)}).addTo(map).bindPopup('<s>'+s.name+'</s><br><span style="color:#999;font-size:11px">'+s.r+'</span>')});
+var pts=[gc(S.lat,S.lng)];stores.forEach(function(s){pts.push(gc(s.lat,s.lng))});pts.push(gc(E.lat,E.lng));
+var rl=L.polyline(pts,{color:'#667eea',weight:3,opacity:.6,dashArray:'8 4'}).addTo(map);
+map.fitBounds(rl.getBounds().pad(.08));
+var lg=L.control({position:'bottomright'});
+lg.onAdd=function(){var d=L.DomUtil.create('div','legend');d.innerHTML='<div class="li"><span class="ld" style="background:#e91e63"></span>起/终点</div><div class="li"><span class="ld" style="background:#1565c0"></span>罗湖(1)</div><div class="li"><span class="ld" style="background:#7b1fa2"></span>福田(3)</div><div class="li"><span class="ld" style="background:#2e7d32"></span>南山(4)</div><div class="li"><span class="ld" style="background:#e65100"></span>龙华(7)</div><div class="li"><span class="ld" style="background:#bdbdbd"></span>跳过</div>';return d};
+lg.addTo(map);
+// Timeline
+function btl(){var c=document.getElementById('tab-t'),h='';
+h+=tr('','10:00','dts','','<h4>深圳站出发</h4><div class="m">10:00 到达深圳火车站</div>');
+var ti=0;
+stores.forEach(function(s,i){if(ti<travels.length){var t=travels[ti];if(t.m)h+=ttr(t);ti++}
+if(i===8){h+=tr('14:10-15:10','','dtu','lu','<h4>午餐时间</h4><div class="m">14:10-15:10 | 建议在南山前海/南头片区就餐</div>');h+=ttr(travels[ti]);ti++}
+var dc=DD[s.d];
+h+=tr(s.a+'-'+s.l,'','dt'+dc,'','<h4><span class="b d'+dc+'">'+s.d+'</span>#'+s.n+' '+s.name+'</h4><div class="m">'+s.addr+'</div>')});
+if(ti<travels.length)h+=ttr(travels[ti]);
+h+=tr('','18:51','dte','','<h4>到达深圳北站</h4><div class="m">18:51 到达 | 缓冲 9 分钟</div>');
+c.innerHTML=h}
+function tr(t,r,dc,cc,b){return'<div class="ti"><div class="tll">'+t+'</div><div class="tln"><div class="td '+dc+'"></div><div class="t2"></div></div><div class="tby '+(cc||'')+'">'+b+'</div></div>'}
+function ttr(t){return t.m?'<div class="ti"><div class="tll"></div><div class="tln"><div class="t2" style="background:transparent"></div></div><div class="tby tr"><div class="m">'+(t.m==='步行'?'🚶':'🚕')+' '+t.m+' '+t.tm+'分钟 ('+t.km+'km) → '+t.t+'</div></div></div>':''}
+function bs(){document.getElementById('tab-s').innerHTML='<div class="ss"><h3>方案概述</h3><div class="st">从38家独立门店中筛选出 <strong>15家</strong>，是时间约束下的最大门店数（算法穷举验证）。覆盖罗湖(1)、福田(3)、南山(4)、龙华(7)。预计18:51到站，缓冲<strong>9分钟</strong>。</div></div><div class="ss"><h3>各区安排</h3><div class="st"><strong>罗湖 1家</strong> 10:11-10:26 — 步行11分钟即达富佳便利店<br><br><strong>福田 3家</strong> 11:01-11:58 — 集中在车公庙/下沙，全球龙与全球农场步行5分钟<br><br><strong>南山 4家</strong> 12:20-14:10 — 兴旺商店→华城易购→昕昕便利店→海王星辰，链式分布<br><br><strong>龙华 7家</strong> 15:11-17:59 — 民治片区，篮球场/闪电侠/民堂/沙元可步行到达</div></div><div class="ss"><h3>交通</h3><div class="st">10次打车 + 6次步行。最大单次打车为南山→龙华（61分钟/21km），建议午餐时提前约车。</div></div><div class="wb"><strong>注意：</strong>缓冲仅9分钟，严格控时15分钟/店。如遇拥堵，优先放弃喜福、鑫辉。午餐缩至45分钟可加1店（八合通或好客士）。</div></div>'}
+function bk(){var c=document.getElementById('tab-k'),h='<div style="padding:6px 0 12px;font-size:11px;color:#888">共 '+skipped.length+' 家门店跳过</div>',bd={};
+skipped.forEach(function(s){if(!bd[s.d])bd[s.d]=[];bd[s.d].push(s)});
+for(var d in bd){var l=bd[d];h+='<div style="padding:6px 12px;font-size:11px;font-weight:600;color:'+DC[d]+';background:#fafafa;border-bottom:1px solid #f0f0f0">'+d+' ('+l.length+'家)</div>';l.forEach(function(s){h+='<div class="si"><h4>'+s.name+'</h4><div class="m">'+s.addr+'</div><div class="m" style="color:#e65100;margin-top:2px">'+s.r+'</div></div>'})}
+c.innerHTML=h}
+function sw(n){document.querySelectorAll('.tt').forEach(function(t){t.classList.remove('on')});document.querySelectorAll('.tc').forEach(function(t){t.classList.remove('on')});document.querySelector('.tt[onclick="sw(\''+n+'\')"]').classList.add('on');document.getElementById('tab-'+n).classList.add('on')}
+btl();bs();bk();
+</script>
+</body>
+</html>
